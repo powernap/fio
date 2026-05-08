@@ -1,0 +1,38 @@
+# Example job file for the FTP/FTPS ioengine.
+#
+# Each block becomes a separate object on the FTP server, named
+# <filename>_<offset>_<blocksize>. iodepth must be 1 (sync engine);
+# scale concurrency with numjobs.
+#
+# tls=off       plain FTP (port 21 by default)
+# tls=explicit  FTP with AUTH TLS on the control connection (port 21)
+# tls=implicit  FTPS, TLS from the start (port 990 by default)
+# tls=insecure  explicit FTPS with peer verification disabled (testing only)
+
+[global]
+ioengine=ftp
+rw=randwrite
+direct=1
+ftp_host=localhost
+ftp_port=0
+ftp_user=anonymous
+ftp_pass=fio@example.com
+tls=off
+ftp_verbose=0
+filename_format=/upload/job.$jobnum
+group_reporting
+bs=64k
+size=1M
+
+[create]
+numjobs=4
+rw=randwrite
+io_size=4M
+verify=sha256
+
+# delete the objects we created
+[trim]
+stonewall
+numjobs=4
+rw=trim
+io_size=4M
